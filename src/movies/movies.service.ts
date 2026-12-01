@@ -1,16 +1,24 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateMovieDto } from './dto/create-movie.dto.js';
 import { v4 as uuidv4 } from 'uuid';
 import { UpdateMovieDto } from './dto/update-movie.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { MovieEntity } from './entities/movie.entity.js';
+import { GenreEntity } from '../genres/entities/genre.entity.js';
 
 @Injectable()
 export class MoviesService {
   constructor(
     @InjectRepository(MovieEntity)
     private readonly movieRepository: Repository<MovieEntity>,
+
+    @InjectRepository(GenreEntity)
+    private readonly genreRepository: Repository<GenreEntity>,
   ) {}
 
   //Get all movies or search in movie titles with PostgresSQL full-text search
@@ -49,15 +57,29 @@ export class MoviesService {
     return movie;
   }
 
-  async addMovie(movie: CreateMovieDto): Promise<MovieEntity> {
+  async addMovie({
+    genre_ids = [],
+    ...movie
+  }: CreateMovieDto): Promise<MovieEntity> {
+    const genres = genre_ids.length
+      ? await this.genreRepository.findBy({ genre_pk: In(genre_ids) })
+      : [];
+
+    // Every id must match an existing genre, otherwise no movie is created
+    if (genres.length !== genre_ids.length) {
+      throw new BadRequestException('En eller flere genrer findes ikke');
+    }
+
     const newMovie = this.movieRepository.create({
       ...movie,
       movie_pk: uuidv4(),
       description: movie.description ?? null,
       runtime_minutes: movie.runtime_minutes ?? null,
       poster_url: movie.poster_url ?? null,
+      genres,
     });
 
+    // save() inserts the movie and its movie_genres rows in one transaction
     return this.movieRepository.save(newMovie);
   }
 
