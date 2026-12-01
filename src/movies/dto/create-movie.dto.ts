@@ -1,4 +1,11 @@
-import { IsInt, IsOptional, IsString } from 'class-validator';
+import {
+    ArrayUnique,
+    IsArray,
+    IsInt,
+    IsOptional,
+    IsString,
+    IsUUID,
+} from 'class-validator';
 
 export class CreateMovieDto {
     @IsString()
@@ -18,4 +25,11 @@ export class CreateMovieDto {
     @IsOptional()
     @IsString()
     poster_url?: string | null;
+
+    // The genres the movie belongs to, given by their genre_pk
+    @IsOptional()
+    @IsArray()
+    @ArrayUnique()
+    @IsUUID('4', { each: true })
+    genre_ids?: string[];
 }

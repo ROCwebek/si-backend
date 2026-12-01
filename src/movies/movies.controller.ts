@@ -7,6 +7,7 @@ import {
   Patch,
   Delete,
   Query,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { MoviesService } from './movies.service.js';
 import { CreateMovieDto } from './dto/create-movie.dto.js';
@@ -28,7 +29,7 @@ export class MoviesController {
   }
 
   @Get(':id')
-  getMoviesById(@Param('id') id: string): Promise<MovieEntity> {
+  getMoviesById(@Param('id', ParseUUIDPipe) id: string): Promise<MovieEntity> {
     return this.moviesService.getMovieById(id);
   }
 
@@ -43,7 +44,7 @@ export class MoviesController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin') 
   updateMovie(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() movie: UpdateMovieDto,
   ): Promise<MovieEntity> {
     return this.moviesService.updateMovie(id, movie);
@@ -53,7 +54,7 @@ export class MoviesController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin') 
   @HttpCode(204)
-  deleteMovie(@Param('id') id: string): Promise<void> {
+  deleteMovie(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
     return this.moviesService.deleteMovie(id);
   }
 }
