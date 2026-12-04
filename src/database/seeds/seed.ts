@@ -48,23 +48,27 @@ try {
 
     const genres = await genreRepo.find();
 
-    if ((await movieRepo.count()) === 0) {
-      for (const { genre_names, ...movie } of movies) {
-        const movieGenres = genre_names.map((name) => {
-          const genre = genres.find((g) => g.name === name);
-
-          if (!genre) {
-            throw new Error(`Ukendt genre: ${name}`);
-          }
-
-          return genre;
-        });
-
-        await movieRepo.save({
-          ...movie,
-          genres: movieGenres,
-        });
+    // Insert movies that are missing from the current database based on title, so that movies can be
+    // seeded eventhough the database already contains movies
+    for (const { genre_names, ...movie } of movies) {
+      if (await movieRepo.existsBy({ title: movie.title })) {
+        continue;
       }
+
+      const movieGenres = genre_names.map((name) => {
+        const genre = genres.find((g) => g.name === name);
+
+        if (!genre) {
+          throw new Error(`Ukendt genre: ${name}`);
+        }
+
+        return genre;
+      });
+
+      await movieRepo.save({
+        ...movie,
+        genres: movieGenres,
+      });
     }
 
     const allMovies = await movieRepo.find();
