@@ -42,6 +42,14 @@ services:
       NODE_ENV: development
       PORT: 3000
       JWT_SECRET: dev_secret_not_for_production
+      # Email (see README). Read from a .env file next to this file when set;
+      # without MAIL_HOST the emails are written to the backend's log instead.
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:3000}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USER: ${MAIL_USER:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
     ports:
       - '3000:3000'
     depends_on:

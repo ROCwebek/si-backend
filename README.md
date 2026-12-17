@@ -104,6 +104,41 @@ Log in with `POST /api/auth/login` and a JSON body containing `email` and `passw
 
 These accounts are for local testing only. Do not run the seed against a publicly accessible database.
 
+## Accounts and email
+
+New users must verify their email before they can log in. Regular users (role `user`) can reset a forgotten password with a 6-digit code by email. Admins can't: they log in on si-web, which has no reset flow.
+
+| Endpoint | Description |
+| -------- | ----------- |
+| `POST /api/users` | Sign up. Sends an email with a verification link |
+| `GET /api/auth/verify-email?token=…` | The link in that email. Shows a page in the browser |
+| `POST /api/auth/resend-verification` | `{ email }`. Sends a new link |
+| `POST /api/auth/login` | `403` until the email is verified |
+| `POST /api/auth/forgot-password` | `{ email }`. Sends a code, valid for 15 minutes |
+| `POST /api/auth/reset-password` | `{ email, code, password }`. `204` on success. A code allows 5 attempts |
+
+The three `POST /api/auth/...` email endpoints answer the same whether or not the email has an account. Auth endpoints are rate limited per IP: `429` when exceeded.
+
+### Sending real email
+
+Without `MAIL_HOST` the emails are written to the backend's log, link and code included. To send them with Gmail:
+
+1. Turn on 2-step verification for the Google account.
+2. Create an app password at https://myaccount.google.com/apppasswords.
+3. Put the settings in `.env` (git-ignored). Never commit the app password.
+
+```bash
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USER=your.account@gmail.com
+MAIL_PASSWORD=the-16-letter-app-password
+MAIL_FROM="SeenIt <your.account@gmail.com>"
+# The backend's address as the user's device reaches it, used in the verification link
+PUBLIC_URL=http://localhost:3000
+```
+
+`docker compose` and `npm run start:dev` both read them from `.env`. In production, set the same variables, with `PUBLIC_URL=https://api.<domain>`.
+
 ## Example queries
 
 Run these in `psql` or the pgAdmin Query Tool (see [View the database](#view-the-database)).
