@@ -30,13 +30,17 @@ export class MoviesService {
       .filter(Boolean);
 
     if (terms.length === 0) {
-      return this.movieRepository.find({ order: { title: 'ASC' } });
+      return this.movieRepository.find({
+        relations: { genres: true },
+        order: { title: 'ASC' },
+      });
     }
 
     const tsquery = terms.map((term) => `${term}:*`).join(' & ');
 
     return this.movieRepository
       .createQueryBuilder('movie')
+      .leftJoinAndSelect('movie.genres', 'genre')
       .where(
         `to_tsvector('simple', movie.title) @@ to_tsquery('simple', :tsquery)`,
         { tsquery },
@@ -46,8 +50,9 @@ export class MoviesService {
   }
 
   async getMovieById(id: string): Promise<MovieEntity> {
-    const movie = await this.movieRepository.findOneBy({
-      movie_pk: id,
+    const movie = await this.movieRepository.findOne({
+      where: { movie_pk: id },
+      relations: { genres: true },
     });
 
     if (!movie) {
