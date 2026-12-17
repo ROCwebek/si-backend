@@ -2,4 +2,10 @@ node_modules
 dist
 coverage
 .git
+.github
 .env*
+test
+**/*.spec.ts
+**/*.test.ts
+*.md
+*.log
