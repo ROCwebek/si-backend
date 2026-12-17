@@ -1,5 +1,5 @@
 // What the API is allowed to send about a user.
-// Never password hash, verification_key or reset_password_key.
+// Never the password hash, verification token or reset code fields.
 export type User = {
   user_pk: string;
   user_name: string;

@@ -10,11 +10,17 @@ import { GenresModule } from './genres/genres.module.js';
 import { WatchlistModule } from './watchlist/watchlist.module.js';
 import { getDataSourceOptions } from './database/data-source.js';
 import { ReviewsModule } from './reviews/reviews.module.js';
+import { minutes, ThrottlerModule } from '@nestjs/throttler';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+    }),
+    // Used by ThrottlerGuard on the routes that have it (see AuthController).
+    // Routes can set their own limit with @Throttle().
+    ThrottlerModule.forRoot({
+      throttlers: [{ ttl: minutes(1), limit: 60 }],
     }),
     MoviesModule,
     GenresModule,

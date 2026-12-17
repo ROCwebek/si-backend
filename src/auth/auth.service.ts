@@ -1,4 +1,4 @@
-import { Injectable, InternalServerErrorException, UnauthorizedException } from '@nestjs/common';
+import { ForbiddenException, Injectable, InternalServerErrorException, UnauthorizedException } from '@nestjs/common';
 import { UsersService } from '../users/users.service.js';
 import { UserEntity } from '../users/entities/user.entity.js';
 import { JwtService } from '@nestjs/jwt';
@@ -27,6 +27,12 @@ export class AuthService {
 
         if (!isPasswordValid) {
             throw new UnauthorizedException("Ugyldige loginoplysninger");
+        }
+
+        // Checked after the password, so only the account owner learns that
+        // the email is not verified yet
+        if (!user.verified_at) {
+            throw new ForbiddenException("Bekræft din e-mail, før du logger ind");
         }
 
         return user;

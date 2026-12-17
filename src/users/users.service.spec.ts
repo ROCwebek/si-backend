@@ -3,6 +3,8 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { UsersService } from './users.service.js';
 import { UserEntity } from './entities/user.entity.js';
 import { RoleEntity } from './entities/role.entity.js';
+import { EmailVerificationService } from './email-verification.service.js';
+import { vi } from 'vitest';
 
 describe('UsersService', () => {
   let service: UsersService;
@@ -18,6 +20,12 @@ describe('UsersService', () => {
         {
           provide: getRepositoryToken(RoleEntity),
           useValue: {},
+        },
+        {
+          provide: EmailVerificationService,
+          useValue: {
+            sendVerification: vi.fn(),
+          },
         },
       ],
     }).compile();

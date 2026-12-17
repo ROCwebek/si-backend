@@ -13,6 +13,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import * as argon2 from 'argon2';
 import type { User } from './types/user.type.js';
+import { EmailVerificationService } from './email-verification.service.js';
 
 @Injectable()
 export class UsersService {
@@ -22,6 +23,8 @@ export class UsersService {
 
     @InjectRepository(RoleEntity)
     private readonly roleRepository: Repository<RoleEntity>,
+
+    private readonly emailVerificationService: EmailVerificationService,
   ) {}
 
   async getAllUsers(): Promise<User[]> {
@@ -96,12 +99,13 @@ export class UsersService {
       user_email: user.user_email,
       user_password: hashedPassword,
       role: userRole,
-      verification_key: uuidv4(),
       verified_at: null,
-      reset_password_key: null,
     });
 
     await this.userRepository.save(newUser);
+
+    // The user can log in once they have clicked the link in this email
+    this.emailVerificationService.sendVerification(newUser);
 
     return 'User created succesfully';
   }
