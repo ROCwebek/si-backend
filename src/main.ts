@@ -12,6 +12,10 @@ async function bootstrap() {
   app.set('trust proxy', ['loopback', 'uniquelocal']);
   app.setGlobalPrefix('api');
 
+  if (process.env.NODE_ENV === 'development') {
+    app.enableCors({ origin: ['http://localhost:8081'] });
+  }
+
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
