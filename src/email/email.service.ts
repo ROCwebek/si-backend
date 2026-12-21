@@ -7,14 +7,16 @@ import { html, Mailer } from '@nestjs/mail';
 export class EmailService {
   private readonly logger = new Logger(EmailService.name);
   private readonly publicUrl: string;
+  private readonly redirectTo: string | undefined;
 
   constructor(
     private readonly mailer: Mailer,
     config: ConfigService,
   ) {
     const publicUrl = config.get<string>('PUBLIC_URL');
+    const isProduction = config.get<string>('NODE_ENV') === 'production';
 
-    if (!publicUrl && config.get<string>('NODE_ENV') === 'production') {
+    if (!publicUrl && isProduction) {
       this.logger.warn(
         'PUBLIC_URL is not set, so verification links point to localhost',
       );
@@ -24,13 +26,24 @@ export class EmailService {
     this.publicUrl = (
       publicUrl ?? `http://localhost:${config.get<string>('PORT') ?? 3000}`
     ).replace(/\/+$/, '');
+
+    // For development: test users like anna@example.com have no inbox, so send
+    // every email here instead. Never in production, where it would hand the
+    // users' reset codes to someone else.
+    if (!isProduction) {
+      this.redirectTo = config.get<string>('MAIL_REDIRECT_TO') || undefined;
+    }
+
+    if (this.redirectTo) {
+      this.logger.warn(`All emails are redirected to ${this.redirectTo}`);
+    }
   }
 
   async sendVerificationEmail(to: string, token: string): Promise<void> {
     const link = `${this.publicUrl}/api/auth/verify-email?token=${encodeURIComponent(token)}`;
 
     await this.mailer.send({
-      to,
+      to: this.redirectTo ?? to,
       subject: 'Bekræft din e-mail til SeenIt',
       html: html`
         <h1>Velkommen til SeenIt</h1>
@@ -46,7 +59,7 @@ export class EmailService {
 
   async sendPasswordResetCode(to: string, code: string): Promise<void> {
     await this.mailer.send({
-      to,
+      to: this.redirectTo ?? to,
       // Not the code in the subject: it would show on a locked phone
       subject: 'Din kode til en ny adgangskode i SeenIt',
       html: html`
