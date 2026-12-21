@@ -50,6 +50,7 @@ services:
       MAIL_USER: ${MAIL_USER:-}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       MAIL_FROM: ${MAIL_FROM:-}
+      MAIL_REDIRECT_TO: ${MAIL_REDIRECT_TO:-}
     ports:
       - '3000:3000'
     depends_on:

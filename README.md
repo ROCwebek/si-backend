@@ -135,7 +135,11 @@ MAIL_PASSWORD=the-16-letter-app-password
 MAIL_FROM="SeenIt <your.account@gmail.com>"
 # The backend's address as the user's device reaches it, used in the verification link
 PUBLIC_URL=http://localhost:3000
+# Optional: send every email here, because test users like anna@example.com have no inbox
+MAIL_REDIRECT_TO=your.account@gmail.com
 ```
+
+`MAIL_REDIRECT_TO` only changes who receives the email, not which user it is about. It is ignored when `NODE_ENV=production`.
 
 `docker compose` and `npm run start:dev` both read them from `.env`. In production, set the same variables, with `PUBLIC_URL=https://api.<domain>`.
 
