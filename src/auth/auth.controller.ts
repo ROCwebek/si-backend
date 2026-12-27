@@ -6,7 +6,6 @@ import {
   Get,
   Header,
   Query,
-  Req,
   UseGuards,
 } from '@nestjs/common';
 import { minutes, Throttle, ThrottlerGuard } from '@nestjs/throttler';
@@ -15,11 +14,9 @@ import { AuthService } from './auth.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { EmailDto } from './dto/email.dto.js';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
-import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 import { PasswordResetService } from './password-reset.service.js';
 import { verifyEmailPage } from './verify-email-page.js';
 import { EmailVerificationService } from '../users/email-verification.service.js';
-import type { AuthenticatedRequest } from './types/authenticated-request.type.js';
 
 // Limits per client IP, against guessing passwords and codes and against
 // filling someone's inbox. The default from app.module.ts covers the rest.
@@ -36,20 +33,9 @@ export class AuthController {
   @HttpCode(200)
   @Throttle({ default: { limit: 10, ttl: minutes(1) } })
   async login(@Body() body: LoginDto) {
-    const user = await this.authService.validateUser(
-      body.email,
-      body.password,
-    );
+    const user = await this.authService.validateUser(body.email, body.password);
 
     return this.authService.login(user);
-  }
-
-  @Get('profile')
-  @UseGuards(JwtAuthGuard)
-  getProfile(@Req() request: AuthenticatedRequest) {
-    return {
-      userId: request.user.sub,
-    };
   }
 
   // Opened in the browser from the link in the verification email

@@ -81,7 +81,9 @@ describe('PasswordResetService', () => {
 
     it('does not send a new code within a minute of the last one', async () => {
       userRepository.findOne.mockResolvedValue(
-        makeUser({ reset_code_expires_at: new Date(Date.now() + 14.5 * minute) }),
+        makeUser({
+          reset_code_expires_at: new Date(Date.now() + 14.5 * minute),
+        }),
       );
 
       await service.requestReset('navn@mail.dk');
@@ -92,7 +94,10 @@ describe('PasswordResetService', () => {
   });
 
   describe('resetPassword', () => {
-    async function userWithCode(code: string, overrides: Partial<UserEntity> = {}) {
+    async function userWithCode(
+      code: string,
+      overrides: Partial<UserEntity> = {},
+    ) {
       return makeUser({
         reset_code_hash: await argon2.hash(code),
         reset_code_expires_at: new Date(Date.now() + 10 * minute),
@@ -106,7 +111,9 @@ describe('PasswordResetService', () => {
       await service.resetPassword('navn@mail.dk', '123456', 'nyadgangskode');
 
       const saved = userRepository.update.mock.calls[1][1];
-      expect(await argon2.verify(saved.user_password, 'nyadgangskode')).toBe(true);
+      expect(await argon2.verify(saved.user_password, 'nyadgangskode')).toBe(
+        true,
+      );
       expect(saved).toMatchObject({
         reset_code_hash: null,
         reset_code_expires_at: null,
@@ -121,7 +128,9 @@ describe('PasswordResetService', () => {
 
       await service.resetPassword('navn@mail.dk', '123456', 'nyadgangskode');
 
-      expect(userRepository.update.mock.calls[1][1].verified_at).toBeInstanceOf(Date);
+      expect(userRepository.update.mock.calls[1][1].verified_at).toBeInstanceOf(
+        Date,
+      );
     });
 
     it('refuses a wrong code but counts the attempt', async () => {

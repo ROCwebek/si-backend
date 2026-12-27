@@ -1,7 +1,7 @@
 # Development environment for SeenIt backend + database
 # Start: docker compose up --build
 #
-# API:       http://localhost:3000/movies
+# API:       http://localhost:3000/api/movies
 # Database:  localhost:5433  (user: seenit, password: seenit_dev, database: seenit)
 
 services:

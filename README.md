@@ -76,7 +76,7 @@ To use pgAdmin instead of `psql`, start the project, then right-click **Servers*
 | `reviews`         | One per user and movie, rating 1–5                   |
 | `watchlist`       | Movies saved by users, one row per user and movie    |
 
-The `seed` service ([src/database/seeds/](src/database/seeds/)) runs on every start. It applies pending migrations and adds missing roles (`admin` and `user`) and genres. Movies are only added when the `movies` table is empty. Existing data is kept. Test users are added, with their watchlists and reviews, if their email is not already in the database.
+The `seed` service ([src/database/seeds/](src/database/seeds/)) runs on every start. It applies pending migrations and adds missing roles (`admin` and `user`) and genres. Movies are added if their title is not already in the database. Existing data is kept. Test users are added, with their watchlists and reviews, if their email is not already in the database.
 
 The seed data is defined in [src/database/seeds/data/](src/database/seeds/data/).
 

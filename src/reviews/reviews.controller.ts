@@ -63,7 +63,7 @@ export class MovieReviewsController {
     @Param('movieId', ParseUUIDPipe) movieId: string,
     @Req() req: AuthenticatedRequest,
   ): Promise<void> {
-    return this.reviewsService.deleteMyReview(req.user.sub, movieId);
+    return this.reviewsService.deleteReview(req.user.sub, movieId);
   }
 
   // Admin: remove any user's review, e.g. an inappropriate one
@@ -75,7 +75,7 @@ export class MovieReviewsController {
     @Param('movieId', ParseUUIDPipe) movieId: string,
     @Param('userId', ParseUUIDPipe) userId: string,
   ): Promise<void> {
-    return this.reviewsService.deleteReviewAsAdmin(userId, movieId);
+    return this.reviewsService.deleteReview(userId, movieId);
   }
 }
 

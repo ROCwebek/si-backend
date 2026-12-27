@@ -3,14 +3,14 @@ import {
   ForbiddenException,
   Injectable,
   InternalServerErrorException,
+  NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { UserEntity } from './entities/user.entity.js';
 import { RoleEntity } from './entities/role.entity.js';
 import { Repository } from 'typeorm';
 import { CreateUserDto } from './dto/create-user.dto.js';
-import { NotFoundException } from '@nestjs/common';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'node:crypto';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import * as argon2 from 'argon2';
 import type { User } from './types/user.type.js';
@@ -72,30 +72,15 @@ export class UsersService {
       throw new InternalServerErrorException('Standardrollen user findes ikke');
     }
 
-    // Email and username are unique in the database. Checking first gives a
-    // 409 with a clear message instead of a 500 from the database.
-    const emailTaken = await this.userRepository.existsBy({
-      user_email: user.user_email,
-    });
-
-    if (emailTaken) {
-      throw new ConflictException('Email er allerede i brug');
-    }
-
-    const nameTaken = await this.userRepository.existsBy({
-      user_name: user.user_name,
-    });
-
-    if (nameTaken) {
-      throw new ConflictException('Brugernavnet er allerede taget');
-    }
+    await this.ensureEmailIsFree(user.user_email);
+    await this.ensureNameIsFree(user.user_name);
 
     const hashedPassword = await argon2.hash(user.user_password, {
       type: argon2.argon2id,
     });
 
     const newUser = this.userRepository.create({
-      user_pk: uuidv4(),
+      user_pk: randomUUID(),
       user_name: user.user_name,
       user_email: user.user_email,
       user_password: hashedPassword,
@@ -126,14 +111,7 @@ export class UsersService {
       user.user_name !== undefined &&
       user.user_name !== existingUser.user_name
     ) {
-      const nameTaken = await this.userRepository.existsBy({
-        user_name: user.user_name,
-      });
-
-      if (nameTaken) {
-        throw new ConflictException('Brugernavnet er allerede taget');
-      }
-
+      await this.ensureNameIsFree(user.user_name);
       existingUser.user_name = user.user_name;
     }
 
@@ -141,14 +119,7 @@ export class UsersService {
       user.user_email !== undefined &&
       user.user_email !== existingUser.user_email
     ) {
-      const emailTaken = await this.userRepository.existsBy({
-        user_email: user.user_email,
-      });
-
-      if (emailTaken) {
-        throw new ConflictException('Email er allerede i brug');
-      }
-
+      await this.ensureEmailIsFree(user.user_email);
       existingUser.user_email = user.user_email;
     }
 
@@ -179,11 +150,21 @@ export class UsersService {
   }
 
   async findUserByEmail(email: string): Promise<UserEntity | null> {
-    const existingUser = await this.userRepository.findOneBy({
-      user_email: email,
-    });
+    return this.userRepository.findOneBy({ user_email: email });
+  }
 
-    return existingUser;
+  // Email and username are unique in the database. Checking first gives a
+  // 409 with a clear message instead of a 500 from the database.
+  private async ensureEmailIsFree(user_email: string): Promise<void> {
+    if (await this.userRepository.existsBy({ user_email })) {
+      throw new ConflictException('Email er allerede i brug');
+    }
+  }
+
+  private async ensureNameIsFree(user_name: string): Promise<void> {
+    if (await this.userRepository.existsBy({ user_name })) {
+      throw new ConflictException('Brugernavnet er allerede taget');
+    }
   }
 
   private toUser(user: UserEntity): User {

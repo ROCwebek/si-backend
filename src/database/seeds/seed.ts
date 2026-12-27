@@ -1,4 +1,4 @@
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'node:crypto';
 import * as argon2 from 'argon2';
 import dataSource from '../data-source.js';
 import { MovieEntity } from '../../movies/entities/movie.entity.js';
@@ -29,7 +29,7 @@ try {
 
       if (!exists) {
         await roleRepo.save({
-          role_pk: uuidv4(),
+          role_pk: randomUUID(),
           role,
         });
       }
@@ -40,7 +40,7 @@ try {
 
       if (!exists) {
         await genreRepo.save({
-          genre_pk: uuidv4(),
+          genre_pk: randomUUID(),
           name,
         });
       }
@@ -97,7 +97,7 @@ try {
       }
 
       const savedUser = await userRepo.save({
-        user_pk: uuidv4(),
+        user_pk: randomUUID(),
         ...user,
         user_password: await argon2.hash(SEED_PASSWORD, {
           type: argon2.argon2id,
