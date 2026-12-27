@@ -9,7 +9,7 @@ import {
   Query,
   ParseUUIDPipe,
 } from '@nestjs/common';
-import { MoviesService } from './movies.service.js';
+import { MoviesService, type MovieWithRating } from './movies.service.js';
 import { CreateMovieDto } from './dto/create-movie.dto.js';
 import { UpdateMovieDto } from './dto/update-movie.dto.js';
 import { HttpCode } from '@nestjs/common';
@@ -29,7 +29,7 @@ export class MoviesController {
   }
 
   @Get(':id')
-  getMoviesById(@Param('id', ParseUUIDPipe) id: string): Promise<MovieEntity> {
+  getMoviesById(@Param('id', ParseUUIDPipe) id: string): Promise<MovieWithRating> {
     return this.moviesService.getMovieById(id);
   }
 
