@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   InternalServerErrorException,
 } from '@nestjs/common';
@@ -154,6 +155,19 @@ export class UsersService {
     await this.userRepository.save(existingUser);
   }
 
+  async deleteOwnAccount(id: string, password: string): Promise<void> {
+    const user = await this.getUserById(id);
+
+    // 403 and not 401, because the token is fine: clients use 401 to tell
+    // the user to log in again
+    if (!(await argon2.verify(user.user_password, password))) {
+      throw new ForbiddenException('Adgangskoden er forkert');
+    }
+
+    await this.deleteUser(id);
+  }
+
+  // Without a password check: used by admins and by deleteOwnAccount
   async deleteUser(id: string): Promise<void> {
     const result = await this.userRepository.delete({
       user_pk: id,
