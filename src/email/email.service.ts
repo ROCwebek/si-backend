@@ -69,8 +69,8 @@ export class EmailService {
           ${code}
         </p>
         <p>
-          Koden virker i 15 minutter. Har du ikke bedt om en ny adgangskode,
-          kan du se bort fra denne mail.
+          Koden virker i 15 minutter. Har du ikke bedt om en ny adgangskode, kan
+          du se bort fra denne mail.
         </p>
       `,
     });

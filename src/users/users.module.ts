@@ -8,12 +8,9 @@ import { EmailModule } from '../email/email.module.js';
 import { EmailVerificationService } from './email-verification.service.js';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([
-    UserEntity,
-    RoleEntity
-  ]), EmailModule],
+  imports: [TypeOrmModule.forFeature([UserEntity, RoleEntity]), EmailModule],
   providers: [UsersService, EmailVerificationService],
   controllers: [UsersController],
-  exports: [UsersService, EmailVerificationService]
+  exports: [UsersService, EmailVerificationService],
 })
 export class UsersModule {}

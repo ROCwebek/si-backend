@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { CreateMovieDto } from './dto/create-movie.dto.js';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'node:crypto';
 import { UpdateMovieDto } from './dto/update-movie.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository, type SelectQueryBuilder } from 'typeorm';
@@ -93,10 +93,15 @@ export class MoviesService {
       ratings.set(rating_movie_id, { average_rating, review_count });
     }
 
-    return entities.map((movie) => ({
-      ...movie,
-      ...(ratings.get(movie.movie_pk) ?? { average_rating: null, review_count: 0 }),
-    }));
+    return entities.map((movie) =>
+      Object.assign(
+        movie,
+        ratings.get(movie.movie_pk) ?? {
+          average_rating: null,
+          review_count: 0,
+        },
+      ),
+    );
   }
 
   async addMovie({
@@ -114,7 +119,7 @@ export class MoviesService {
 
     const newMovie = this.movieRepository.create({
       ...movie,
-      movie_pk: uuidv4(),
+      movie_pk: randomUUID(),
       description: movie.description ?? null,
       runtime_minutes: movie.runtime_minutes ?? null,
       poster_url: movie.poster_url ?? null,

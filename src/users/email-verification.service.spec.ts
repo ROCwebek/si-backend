@@ -55,7 +55,9 @@ describe('EmailVerificationService', () => {
     expect(stored.verification_token_hash).toBe(
       createHash('sha256').update(token).digest('hex'),
     );
-    expect(stored.verification_expires_at.getTime()).toBeGreaterThan(Date.now());
+    expect(stored.verification_expires_at.getTime()).toBeGreaterThan(
+      Date.now(),
+    );
   });
 
   it('verifies the user and makes the link single-use', async () => {

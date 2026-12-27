@@ -7,12 +7,9 @@ import { AuthModule } from '../auth/auth.module.js';
 import { GenreEntity } from '../genres/entities/genre.entity.js';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([
-    MovieEntity,
-    GenreEntity
-  ]), AuthModule],
+  imports: [TypeOrmModule.forFeature([MovieEntity, GenreEntity]), AuthModule],
   providers: [MoviesService],
   controllers: [MoviesController],
-  exports: [MoviesService]
+  exports: [MoviesService],
 })
 export class MoviesModule {}

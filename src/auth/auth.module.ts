@@ -40,12 +40,7 @@ import { UserEntity } from '../users/entities/user.entity.js';
     }),
   ],
   controllers: [AuthController],
-  providers: [
-    AuthService,
-    PasswordResetService,
-    JwtAuthGuard,
-    RolesGuard
-  ],
-  exports: [JwtModule, UsersModule, JwtAuthGuard, RolesGuard],})
-  
+  providers: [AuthService, PasswordResetService, JwtAuthGuard, RolesGuard],
+  exports: [JwtModule, UsersModule, JwtAuthGuard, RolesGuard],
+})
 export class AuthModule {}

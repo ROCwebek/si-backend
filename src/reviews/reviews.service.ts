@@ -108,41 +108,6 @@ export class ReviewsService {
     movieId: string,
     dto: UpdateReviewDto,
   ): Promise<MyReview> {
-    const review = await this.findOwnReview(userId, movieId);
-
-    if (dto.rating !== undefined) review.rating = dto.rating;
-    if (dto.review !== undefined) review.review = dto.review;
-
-    return this.toMyReview(await this.reviewRepository.save(review));
-  }
-
-  async deleteMyReview(userId: string, movieId: string): Promise<void> {
-    const result = await this.reviewRepository.delete({
-      user_fk: userId,
-      movie_fk: movieId,
-    });
-
-    if (result.affected === 0) {
-      throw new NotFoundException('Du har ikke anmeldt denne film');
-    }
-  }
-
-  // Admin: remove any user's review, e.g. an inappropriate one
-  async deleteReviewAsAdmin(userId: string, movieId: string): Promise<void> {
-    const result = await this.reviewRepository.delete({
-      user_fk: userId,
-      movie_fk: movieId,
-    });
-
-    if (result.affected === 0) {
-      throw new NotFoundException('Anmeldelsen blev ikke fundet');
-    }
-  }
-
-  private async findOwnReview(
-    userId: string,
-    movieId: string,
-  ): Promise<ReviewEntity> {
     const review = await this.reviewRepository.findOneBy({
       user_fk: userId,
       movie_fk: movieId,
@@ -152,7 +117,22 @@ export class ReviewsService {
       throw new NotFoundException('Du har ikke anmeldt denne film');
     }
 
-    return review;
+    if (dto.rating !== undefined) review.rating = dto.rating;
+    if (dto.review !== undefined) review.review = dto.review;
+
+    return this.toMyReview(await this.reviewRepository.save(review));
+  }
+
+  // Used for the user's own review, and by admins to remove anyone's
+  async deleteReview(userId: string, movieId: string): Promise<void> {
+    const result = await this.reviewRepository.delete({
+      user_fk: userId,
+      movie_fk: movieId,
+    });
+
+    if (result.affected === 0) {
+      throw new NotFoundException('Anmeldelsen blev ikke fundet');
+    }
   }
 
   private toMyReview(r: ReviewEntity): MyReview {
