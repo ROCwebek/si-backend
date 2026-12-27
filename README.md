@@ -111,6 +111,7 @@ New users must verify their email before they can log in. Regular users (role `u
 | Endpoint | Description |
 | -------- | ----------- |
 | `POST /api/users` | Sign up. Sends an email with a verification link |
+| `DELETE /api/users/my-profile` | `{ password }` and a Bearer token. Deletes the user's own account. `403` if the password is wrong |
 | `GET /api/auth/verify-email?token=…` | The link in that email. Shows a page in the browser |
 | `POST /api/auth/resend-verification` | `{ email }`. Sends a new link |
 | `POST /api/auth/login` | `403` until the email is verified |
