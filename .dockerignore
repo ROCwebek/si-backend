@@ -3,3 +3,9 @@ dist
 coverage
 .git
 .env*
+test
+**/*.spec.ts
+postman
+.github
+*.log
+*.tsbuildinfo
