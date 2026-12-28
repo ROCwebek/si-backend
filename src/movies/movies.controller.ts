@@ -7,17 +7,17 @@ import {
   Patch,
   Delete,
   Query,
+  HttpCode,
+  UseGuards,
   ParseUUIDPipe,
 } from '@nestjs/common';
-import { MoviesService } from './movies.service.js';
+import { MoviesService, type MovieWithRating } from './movies.service.js';
 import { CreateMovieDto } from './dto/create-movie.dto.js';
 import { UpdateMovieDto } from './dto/update-movie.dto.js';
-import { HttpCode } from '@nestjs/common';
 import { MovieEntity } from './entities/movie.entity.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
-import { UseGuards } from '@nestjs/common';
 
 @Controller('movies')
 export class MoviesController {
@@ -29,20 +29,22 @@ export class MoviesController {
   }
 
   @Get(':id')
-  getMoviesById(@Param('id', ParseUUIDPipe) id: string): Promise<MovieEntity> {
+  getMoviesById(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<MovieWithRating> {
     return this.moviesService.getMovieById(id);
   }
 
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin') 
+  @Roles('admin')
   addMovie(@Body() movie: CreateMovieDto): Promise<MovieEntity> {
     return this.moviesService.addMovie(movie);
   }
 
   @Patch(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin') 
+  @Roles('admin')
   updateMovie(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() movie: UpdateMovieDto,
@@ -52,7 +54,7 @@ export class MoviesController {
 
   @Delete(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin') 
+  @Roles('admin')
   @HttpCode(204)
   deleteMovie(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
     return this.moviesService.deleteMovie(id);

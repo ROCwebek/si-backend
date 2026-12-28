@@ -1,4 +1,3 @@
-
 import {
   CanActivate,
   ExecutionContext,
@@ -10,9 +9,7 @@ import type { JwtPayload } from '../types/jwt-payload.type.js';
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
-  constructor(
-    private readonly jwtService: JwtService,
-  ) {}
+  constructor(private readonly jwtService: JwtService) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest();
@@ -37,11 +34,7 @@ export class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException('Invalid or expired token');
     }
 
-    if (
-      !payload ||
-      typeof payload.sub !== 'string' ||
-      !payload.sub.trim()
-    ) {
+    if (!payload || typeof payload.sub !== 'string' || !payload.sub.trim()) {
       throw new UnauthorizedException('Invalid token payload');
     }
 
