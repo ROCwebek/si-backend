@@ -4,13 +4,11 @@ import { UsersService } from './users.service.js';
 import { UserEntity } from './entities/user.entity.js';
 import { RoleEntity } from './entities/role.entity.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { EmailModule } from '../email/email.module.js';
-import { EmailVerificationService } from './email-verification.service.js';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([UserEntity, RoleEntity]), EmailModule],
-  providers: [UsersService, EmailVerificationService],
+  imports: [TypeOrmModule.forFeature([UserEntity, RoleEntity])],
+  providers: [UsersService],
   controllers: [UsersController],
-  exports: [UsersService, EmailVerificationService],
+  exports: [UsersService],
 })
 export class UsersModule {}

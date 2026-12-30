@@ -29,18 +29,13 @@ describe('EmailService', () => {
     const service = createService({ MAIL_REDIRECT_TO: 'dev@mail.dk' });
 
     await service.sendPasswordResetCode('anna@example.com', '123456');
-    await service.sendVerificationEmail('anna@example.com', 'token');
 
-    expect(send.mock.calls.map(([message]) => message.to)).toEqual([
-      'dev@mail.dk',
-      'dev@mail.dk',
-    ]);
+    expect(send.mock.calls[0][0].to).toBe('dev@mail.dk');
   });
 
   it('ignores MAIL_REDIRECT_TO in production', async () => {
     const service = createService({
       NODE_ENV: 'production',
-      PUBLIC_URL: 'https://api.example.test',
       MAIL_REDIRECT_TO: 'dev@mail.dk',
     });
 

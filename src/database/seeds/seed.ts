@@ -104,7 +104,6 @@ try {
         }),
 
         role: await roleRepo.findOneByOrFail({ role }),
-        verified_at: new Date(),
       });
 
       for (const title of watchlist) {

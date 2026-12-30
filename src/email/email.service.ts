@@ -6,26 +6,13 @@ import { html, Mailer } from '@nestjs/mail';
 @Injectable()
 export class EmailService {
   private readonly logger = new Logger(EmailService.name);
-  private readonly publicUrl: string;
   private readonly redirectTo: string | undefined;
 
   constructor(
     private readonly mailer: Mailer,
     config: ConfigService,
   ) {
-    const publicUrl = config.get<string>('PUBLIC_URL');
     const isProduction = config.get<string>('NODE_ENV') === 'production';
-
-    if (!publicUrl && isProduction) {
-      this.logger.warn(
-        'PUBLIC_URL is not set, so verification links point to localhost',
-      );
-    }
-
-    // The backend's address as users reach it, used in links in the emails
-    this.publicUrl = (
-      publicUrl ?? `http://localhost:${config.get<string>('PORT') ?? 3000}`
-    ).replace(/\/+$/, '');
 
     // For development: test users like anna@example.com have no inbox, so send
     // every email here instead. Never in production, where it would hand the
@@ -37,24 +24,6 @@ export class EmailService {
     if (this.redirectTo) {
       this.logger.warn(`All emails are redirected to ${this.redirectTo}`);
     }
-  }
-
-  async sendVerificationEmail(to: string, token: string): Promise<void> {
-    const link = `${this.publicUrl}/api/auth/verify-email?token=${encodeURIComponent(token)}`;
-
-    await this.mailer.send({
-      to: this.redirectTo ?? to,
-      subject: 'Bekræft din e-mail til SeenIt',
-      html: html`
-        <h1>Velkommen til SeenIt</h1>
-        <p>Klik på linket for at bekræfte din e-mail og aktivere din konto:</p>
-        <p><a href="${link}">Bekræft min e-mail</a></p>
-        <p>
-          Linket virker i 24 timer og kan kun bruges én gang. Har du ikke
-          oprettet en konto, kan du se bort fra denne mail.
-        </p>
-      `,
-    });
   }
 
   async sendPasswordResetCode(to: string, code: string): Promise<void> {

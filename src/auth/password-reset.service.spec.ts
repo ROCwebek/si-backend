@@ -13,7 +13,6 @@ function makeUser(overrides: Partial<UserEntity> = {}): UserEntity {
   return Object.assign(new UserEntity(), {
     user_pk: 'user-1',
     user_email: 'navn@mail.dk',
-    verified_at: new Date(),
     reset_code_hash: null,
     reset_code_expires_at: null,
     reset_code_attempts: 0,
@@ -119,18 +118,6 @@ describe('PasswordResetService', () => {
         reset_code_expires_at: null,
         reset_code_attempts: 0,
       });
-    });
-
-    it('verifies the email of a user who had not clicked the link', async () => {
-      userRepository.findOne.mockResolvedValue(
-        await userWithCode('123456', { verified_at: null }),
-      );
-
-      await service.resetPassword('navn@mail.dk', '123456', 'nyadgangskode');
-
-      expect(userRepository.update.mock.calls[1][1].verified_at).toBeInstanceOf(
-        Date,
-      );
     });
 
     it('refuses a wrong code but counts the attempt', async () => {

@@ -106,23 +106,21 @@ These accounts are for local testing only. Do not run the seed against a publicl
 
 ## Accounts and email
 
-New users must verify their email before they can log in. Regular users (role `user`) can reset a forgotten password with a 6-digit code by email. Admins can't: they log in on si-web, which has no reset flow.
+New users can log in right after signing up. Regular users (role `user`) can reset a forgotten password with a 6-digit code by email. Admins can't: they log in on si-web, which has no reset flow.
 
 | Endpoint | Description |
 | -------- | ----------- |
-| `POST /api/users` | Sign up. Sends an email with a verification link |
+| `POST /api/users` | Sign up |
 | `DELETE /api/users/my-profile` | `{ password }` and a Bearer token. Deletes the user's own account. `403` if the password is wrong |
-| `GET /api/auth/verify-email?token=…` | The link in that email. Shows a page in the browser |
-| `POST /api/auth/resend-verification` | `{ email }`. Sends a new link |
-| `POST /api/auth/login` | `403` until the email is verified |
+| `POST /api/auth/login` | `{ email, password }`. Returns an `access_token` |
 | `POST /api/auth/forgot-password` | `{ email }`. Sends a code, valid for 15 minutes |
 | `POST /api/auth/reset-password` | `{ email, code, password }`. `204` on success. A code allows 5 attempts |
 
-The three `POST /api/auth/...` email endpoints answer the same whether or not the email has an account. Auth endpoints are rate limited per IP: `429` when exceeded.
+`forgot-password` answers the same whether or not the email has an account. Auth endpoints are rate limited per IP: `429` when exceeded.
 
 ### Sending real email
 
-Without `MAIL_HOST` the emails are written to the backend's log, link and code included. To send them with Gmail:
+Without `MAIL_HOST` the emails are written to the backend's log, code included. To send them with Gmail:
 
 1. Turn on 2-step verification for the Google account.
 2. Create an app password at https://myaccount.google.com/apppasswords.
@@ -134,15 +132,13 @@ MAIL_PORT=587
 MAIL_USER=your.account@gmail.com
 MAIL_PASSWORD=the-16-letter-app-password
 MAIL_FROM="SeenIt <your.account@gmail.com>"
-# The backend's address as the user's device reaches it, used in the verification link
-PUBLIC_URL=http://localhost:3000
 # Optional: send every email here, because test users like anna@example.com have no inbox
 MAIL_REDIRECT_TO=your.account@gmail.com
 ```
 
 `MAIL_REDIRECT_TO` only changes who receives the email, not which user it is about. It is ignored when `NODE_ENV=production`.
 
-`docker compose` and `npm run start:dev` both read them from `.env`. In production, set the same variables, with `PUBLIC_URL=https://api.<domain>`.
+`docker compose` and `npm run start:dev` both read them from `.env`. In production, set the same variables.
 
 ## Example queries
 

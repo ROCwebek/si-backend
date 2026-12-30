@@ -3,7 +3,7 @@ import { AuthService } from './auth.service.js';
 import { UsersService } from '../users/users.service.js';
 import { vi } from 'vitest';
 import { JwtService } from '@nestjs/jwt';
-import { ForbiddenException } from '@nestjs/common';
+import { UnauthorizedException } from '@nestjs/common';
 import * as argon2 from 'argon2';
 
 describe('AuthService', () => {
@@ -37,14 +37,20 @@ describe('AuthService', () => {
     expect(service).toBeDefined();
   });
 
-  it('refuses a user who has not verified their email', async () => {
+  it('accepts the right password', async () => {
+    const user = { user_password: await argon2.hash('hemmelig1') };
+    usersService.findUserByEmail.mockResolvedValue(user);
+
+    expect(await service.validateUser('navn@mail.dk', 'hemmelig1')).toBe(user);
+  });
+
+  it('refuses a wrong password', async () => {
     usersService.findUserByEmail.mockResolvedValue({
       user_password: await argon2.hash('hemmelig1'),
-      verified_at: null,
     });
 
     await expect(
-      service.validateUser('navn@mail.dk', 'hemmelig1'),
-    ).rejects.toThrow(ForbiddenException);
+      service.validateUser('navn@mail.dk', 'forkert'),
+    ).rejects.toThrow(UnauthorizedException);
   });
 });

@@ -53,7 +53,7 @@ Gæster kan søge efter film og læse anmeldelser. Brug disse testkonti til at a
 | Bruger | `anna@example.com` | `password` | Administrere egen profil, watchlist og anmeldelser |
 | Administrator | `admin@example.com` | `password` | Alt det samme som en bruger. Du kan også oprette, rette og slette film samt slette brugere og anmeldelser. |
 
-Hvis du opretter en ny konto, skal du bekræfte din e-mail, før du kan logge ind. Hvis du ikke har sat en mailserver op, kan du finde linket med `docker compose logs backend`. Kør kommandoen i en anden terminal i backendmappen.
+Hvis du opretter en ny konto, kan du logge ind med det samme. Hvis du har glemt din adgangskode og ikke har sat en mailserver op, kan du finde koden med `docker compose logs backend`. Kør kommandoen i en anden terminal i backendmappen.
 
 ## Systemarkitektur
 
@@ -110,8 +110,6 @@ Hvis du glemmer din adgangskode, kan du som almindelig bruger få en kode på se
 | Metode | Rute | Adgang | Formål |
 | --- | --- | --- | --- |
 | POST | `/api/auth/login` | Åben | Log ind med e-mail og adgangskode |
-| GET | `/api/auth/verify-email?token=…` | Åben | Bekræft e-mail med linkets token |
-| POST | `/api/auth/resend-verification` | Åben | Send nyt bekræftelseslink |
 | POST | `/api/auth/forgot-password` | Åben | Anmod om nulstillingskode |
 | POST | `/api/auth/reset-password` | Åben | Skift adgangskode med koden |
 
