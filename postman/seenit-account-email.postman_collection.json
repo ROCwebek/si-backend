@@ -2,7 +2,7 @@
   "info": {
     "name": "SeenIt – konto og e-mail",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Test af oprettelse, e-mailbekræftelse og glemt adgangskode mod den lokale backend.\n\n1. Start backend i si-backend med `docker compose up --build`.\n2. Klik på samlingen → fanen Variables → skriv din e-mail i `email`.\n3. Kør requests i rækkefølge. Hver request beskriver, hvad svaret skal være."
+    "description": "Test af oprettelse, login og glemt adgangskode mod den lokale backend.\n\n1. Start backend i si-backend med `docker compose up --build`.\n2. Klik på samlingen → fanen Variables → skriv din e-mail i `email`.\n3. Kør requests i rækkefølge. Hver request beskriver, hvad svaret skal være."
   },
   "variable": [
     {
@@ -54,7 +54,7 @@
             "users"
           ]
         },
-        "description": "Forventet: `201` og `User created succesfully`. Der kommer en mail med et bekræftelseslink.\n\n`409` betyder, at e-mailen eller brugernavnet allerede findes.",
+        "description": "Forventet: `201` og `User created succesfully`. Brugeren kan logge ind med det samme.\n\n`409` betyder, at e-mailen eller brugernavnet allerede findes.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"user_name\": \"{{userName}}\",\n  \"user_email\": \"{{email}}\",\n  \"user_password\": \"{{password}}\"\n}",
@@ -67,85 +67,7 @@
       }
     },
     {
-      "name": "2. Log ind (før bekræftelse)",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/auth/login",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "auth",
-            "login"
-          ]
-        },
-        "description": "Forventet: `403` med \"Bekræft din e-mail, før du logger ind\".\n\nKlik derefter på linket i mailen på din Mac. Browseren skal vise \"Din e-mail er bekræftet\".",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// Gemmer token, så \"Min profil\" kan bruge det",
-              "if (pm.response.code === 200) {",
-              "  pm.collectionVariables.set('accessToken', pm.response.json().access_token);",
-              "}"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "3. Send bekræftelseslink igen",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/auth/resend-verification",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "auth",
-            "resend-verification"
-          ]
-        },
-        "description": "Kun hvis mailen fra trin 1 ikke kom, eller linket er udløbet. Sender et nyt link og gør det gamle ugyldigt.\n\nForventet: `200`, samme besked uanset om e-mailen findes.",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"email\": \"{{email}}\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      }
-    },
-    {
-      "name": "4. Log ind (efter bekræftelse)",
+      "name": "2. Log ind",
       "request": {
         "method": "POST",
         "header": [
@@ -191,7 +113,7 @@
       ]
     },
     {
-      "name": "5. Min profil",
+      "name": "3. Min profil",
       "request": {
         "method": "GET",
         "header": [],
@@ -205,7 +127,7 @@
             "my-profile"
           ]
         },
-        "description": "Bruger token fra login. Forventet: `200` med din bruger og `verified_at` udfyldt.",
+        "description": "Bruger token fra login. Forventet: `200` med din bruger.",
         "auth": {
           "type": "bearer",
           "bearer": [
@@ -219,7 +141,7 @@
       }
     },
     {
-      "name": "6. Glemt adgangskode",
+      "name": "4. Glemt adgangskode",
       "request": {
         "method": "POST",
         "header": [
@@ -238,7 +160,7 @@
             "forgot-password"
           ]
         },
-        "description": "Forventet: `200`, samme besked uanset om e-mailen findes. Der kommer en mail med en 6-cifret kode.\n\nSkriv koden i variablen `code` (samlingen → Variables), før du kører trin 7.",
+        "description": "Forventet: `200`, samme besked uanset om e-mailen findes. Der kommer en mail med en 6-cifret kode.\n\nSkriv koden i variablen `code` (samlingen → Variables), før du kører trin 5.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"email\": \"{{email}}\"\n}",
@@ -251,7 +173,7 @@
       }
     },
     {
-      "name": "7. Vælg ny adgangskode",
+      "name": "5. Vælg ny adgangskode",
       "request": {
         "method": "POST",
         "header": [
@@ -283,7 +205,7 @@
       }
     },
     {
-      "name": "8. Log ind med ny adgangskode",
+      "name": "6. Log ind med ny adgangskode",
       "request": {
         "method": "POST",
         "header": [
@@ -302,7 +224,7 @@
             "login"
           ]
         },
-        "description": "Forventet: `200`. Kør også trin 4 igen: den gamle adgangskode skal give `401`.",
+        "description": "Forventet: `200`. Kør også trin 2 igen: den gamle adgangskode skal give `401`.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{newPassword}}\"\n}",

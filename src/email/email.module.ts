@@ -11,7 +11,7 @@ import { EmailService } from './email.service.js';
         const host = config.get<string>('MAIL_HOST');
 
         // Without SMTP settings (e.g. docker compose for development) the mails
-        // are written to the log instead, verification link and reset code included
+        // are written to the log instead, reset code included
         if (!host) {
           return {
             transport: new LogMailTransport(),

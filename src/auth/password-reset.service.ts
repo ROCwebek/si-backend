@@ -86,8 +86,6 @@ export class PasswordResetService {
         reset_code_hash: null,
         reset_code_expires_at: null,
         reset_code_attempts: 0,
-        // The code proved that the user owns the email
-        verified_at: user.verified_at ?? new Date(),
       },
     );
   }

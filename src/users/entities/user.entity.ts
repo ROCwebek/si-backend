@@ -28,14 +28,6 @@ export class UserEntity {
   @Column({ type: 'varchar', length: 255 })
   user_password: string;
 
-  // SHA-256 of the token in the verification link. The token itself is
-  // only in the email, so a leaked database can't be used to verify accounts.
-  @Column({ type: 'varchar', length: 64, nullable: true, unique: true })
-  verification_token_hash: string | null;
-
-  @Column({ type: 'timestamptz', nullable: true })
-  verification_expires_at: Date | null;
-
   // argon2 hash of the 6-digit code in the password reset email
   @Column({ type: 'varchar', length: 255, nullable: true })
   reset_code_hash: string | null;
@@ -49,9 +41,6 @@ export class UserEntity {
 
   @CreateDateColumn({ type: 'timestamptz' })
   created_at: Date;
-
-  @Column({ type: 'timestamptz', nullable: true })
-  verified_at: Date | null;
 
   @UpdateDateColumn({ type: 'timestamptz' })
   updated_at: Date;
